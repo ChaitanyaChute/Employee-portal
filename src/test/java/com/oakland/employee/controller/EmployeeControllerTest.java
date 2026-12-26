@@ -20,10 +20,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 class EmployeeControllerTest {
 
@@ -78,9 +74,9 @@ class EmployeeControllerTest {
 
     @Test
     void welcomeRedirectsToLoginWithoutActiveSession() throws Exception {
-        mockMvc.perform(get("/welcome"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/login"));
+        MvcResult result = mockMvc.perform(get("/welcome")).andReturn();
+        assertEquals(302, result.getResponse().getStatus());
+        assertEquals("/login", result.getResponse().getRedirectedUrl());
     }
 
     @Test
@@ -88,9 +84,10 @@ class EmployeeControllerTest {
         MvcResult loginResult = mockMvc.perform(post("/login")
                         .param("loginId", "rohan.v")
                         .param("password", "Welcome@123"))
-                .andExpect(status().is3xxRedirection())
-                .andExpect(redirectedUrl("/welcome"))
                 .andReturn();
+
+        assertEquals(302, loginResult.getResponse().getStatus());
+        assertEquals("/welcome", loginResult.getResponse().getRedirectedUrl());
 
         MockHttpSession session = (MockHttpSession) loginResult.getRequest().getSession(false);
         assertNotNull(session);
@@ -98,9 +95,12 @@ class EmployeeControllerTest {
         assertNotNull(user);
         assertEquals("Rohan Verma", user.getName());
 
-        mockMvc.perform(get("/welcome").session(session))
-                .andExpect(status().isOk())
-                .andExpect(view().name("welcome"))
-                .andExpect(model().attributeExists("loggedInUser", "employees", "jdbcStatus"));
+        MvcResult welcomeResult = mockMvc.perform(get("/welcome").session(session)).andReturn();
+        assertEquals(200, welcomeResult.getResponse().getStatus());
+        assertNotNull(welcomeResult.getModelAndView());
+        assertEquals("welcome", welcomeResult.getModelAndView().getViewName());
+        assertNotNull(welcomeResult.getModelAndView().getModel().get("loggedInUser"));
+        assertNotNull(welcomeResult.getModelAndView().getModel().get("employees"));
+        assertNotNull(welcomeResult.getModelAndView().getModel().get("jdbcStatus"));
     }
 }
