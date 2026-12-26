@@ -10,7 +10,7 @@
            http://www.springframework.org/schema/mvc http://www.springframework.org/schema/mvc/spring-mvc.xsd
            http://www.springframework.org/schema/tx http://www.springframework.org/schema/tx/spring-tx.xsd">
 
-    <!-- Load JDBC & Hibernate configuration -->
+    <!-- Load JDBC & Hibernate configuration (OS env vars and -D flags override db.properties) -->
     <context:property-placeholder location="classpath:db.properties"/>
 
     <!-- Scan @Controller, @Service, @Repository components -->
@@ -28,12 +28,12 @@
         <property name="suffix" value=".jsp"/>
     </bean>
 
-    <!-- JDBC DataSource connected to MySQL -->
+    <!-- JDBC DataSource connected to MySQL (supports JDBC_URL / JDBC_USERNAME / JDBC_PASSWORD env vars) -->
     <bean id="dataSource" class="org.springframework.jdbc.datasource.DriverManagerDataSource">
         <property name="driverClassName" value="${jdbc.driverClassName}"/>
-        <property name="url" value="${jdbc.url}"/>
-        <property name="username" value="${jdbc.username}"/>
-        <property name="password" value="${jdbc.password}"/>
+        <property name="url" value="${JDBC_URL:${jdbc.url}}"/>
+        <property name="username" value="${JDBC_USERNAME:${jdbc.username}}"/>
+        <property name="password" value="${JDBC_PASSWORD:${jdbc.password}}"/>
     </bean>
 
     <!-- Hibernate 5 SessionFactory -->
